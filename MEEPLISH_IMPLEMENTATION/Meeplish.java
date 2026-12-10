@@ -27,6 +27,8 @@ public class Meeplish implements mars.mips.instructions.CustomAssembly {
                     }
                 }
         "))
+
+        instructionList.add(new BasicInstruction(""))
     }
     
 }
