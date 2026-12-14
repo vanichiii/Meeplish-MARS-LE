@@ -276,8 +276,13 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     * 
     **/		
        public TokenList tokenizeLine(MIPSprogram program, int lineNum, String theLine, boolean doEqvSubstitutes) {
-         theLine = MeeplishPreprocessor.translate(theLine);
-         System.out.println("Translated line: " + theLine); //temp check to determine if the line was translated
+         String translatedLine =
+            MeeplishPreprocessor.translate(theLine);
+
+         System.out.println("BEFORE: [" + theLine + "]");
+         System.out.println("AFTER:  [" + translatedLine + "]"); //temp check to see if translated
+
+theLine = translatedLine;
          TokenTypes tokenType;
          TokenList result = new TokenList();
          if (theLine.length() == 0)
