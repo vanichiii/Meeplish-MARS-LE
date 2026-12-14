@@ -21,7 +21,7 @@ public class Meeplish extends CustomAssembly {
         // Example: instructionList.add(new CustomInstruction());
 
         //ARITHMETIC BASED INSTRUCTIONS
-        instructionList.add(new BasicInstruction("ADD, $t1 = $t2 + $t3",
+        instructionList.add(new BasicInstruction("ADD $t1,$t2,$t3",
                 "Add the values in registers $t2 and $t3 and store the result in register $t1",
                 BasicInstructionFormat.R_FORMAT,
                 "000000 sssss ttttt fffff 00000 100000",
@@ -44,7 +44,7 @@ public class Meeplish extends CustomAssembly {
                 }
         ));
 
-        instructionList.add(new BasicInstruction("SUB, $t1 = $t3 - $t2",
+        instructionList.add(new BasicInstruction("SUB $t1,$t2,$t3",
                 "Subtract the value in register $t3 from the value in register $t2 and store the result in register $t1",
                 BasicInstructionFormat.R_FORMAT,
                 "000000 sssss ttttt fffff 00000 100010",
@@ -68,7 +68,7 @@ public class Meeplish extends CustomAssembly {
                 }
         ));
 
-        instructionList.add(new BasicInstruction("ADD IMMEDIATE, $t1 =  $t2 + immediate",
+        instructionList.add(new BasicInstruction("ADD_IMMEDIATE $t1,$t2,10",
                 "Add the value in register $t2 and a 16-bit immediate value and store the result in register $t1",
                 BasicInstructionFormat.I_FORMAT,
                 "001000 sssss fffff tttttttttttttttt",
@@ -95,10 +95,10 @@ public class Meeplish extends CustomAssembly {
                 }
         ));
 
-        instructionList.add(new BasicInstruction("MULTI, $t1 * $t2",
+        instructionList.add(new BasicInstruction("MULTI $t1,$t2",
             "Multiply the value in registers $t1 and $t2, and store their product in mtlo and mthi",
             BasicInstructionFormat.R_FORMAT,
-            "000000 fffff sssss 00000 00000 100000",
+            "000000 fffff sssss 00000 00000 011000",
             new SimulationCode() {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();
@@ -116,10 +116,10 @@ public class Meeplish extends CustomAssembly {
 
         ));
 
-        instructionList.add(new BasicInstruction("DIV, $t2 / $t1",
+        instructionList.add(new BasicInstruction("DIV $t1,$t2",
             "Divide the value in register $t2 by the value in register $t1",
             BasicInstructionFormat.R_FORMAT,
-            "000000 sssss ttttt fffff 00000 100010",
+            "000000 fffff sssss 00000 00000 011010",
             new SimulationCode() {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();
@@ -145,10 +145,10 @@ public class Meeplish extends CustomAssembly {
         ));
 
         //DATA TRANSFERRING
-        instructionList.add(new BasicInstruction("LOAD_I, immediate -> $t1",
+        instructionList.add(new BasicInstruction("LOAD_I $t1,42",
             "Load a 16-bit immediate value into register $t1",
             BasicInstructionFormat.I_FORMAT,
-            "100011 00000 ttttt tttttttttttttttt",
+            "001000 00000 fffff ssssssssssssssss",
             new SimulationCode() {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();
@@ -158,7 +158,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("LOAD_W, -100($t2) -> $t1",
+        instructionList.add(new BasicInstruction("LOAD_W $t1,-100($t2)",
             "Load the value from the specified memory address into register $t1",
             BasicInstructionFormat.I_FORMAT,
             "100011 sssss ttttt tttttttttttttttt",
@@ -189,7 +189,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("LOAD_BYTE, address -> $t1",
+        instructionList.add(new BasicInstruction("LOAD_BYTE $t1,100($t2)",
             "Loads a byte from a specific address to register $t1",
             BasicInstructionFormat.I_FORMAT,
             "100000 sssss ttttt ssssssssssssssss",
@@ -214,7 +214,7 @@ public class Meeplish extends CustomAssembly {
 
         ));
 
-        instructionList.add(new BasicInstruction("STORE, $t1 -> address",
+        instructionList.add(new BasicInstruction("STORE $t1,100($t2)",
             "Store the word in $t1 into memory",
             BasicInstructionFormat.I_FORMAT,
             "101011 sssss ttttt ssssssssssssssss",
@@ -236,7 +236,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("STORE_BYTE, $t1 -> address",
+        instructionList.add(new BasicInstruction("STORE_BYTE $t1,100($t2)",
             "Stores a byte from register $t1 to a specific address",
             BasicInstructionFormat.I_FORMAT,
             "101000 sssss ttttt aaaaaaaaaaaaaaaa",
@@ -258,7 +258,7 @@ public class Meeplish extends CustomAssembly {
         ));
 
         /**LOGICAL OPERATIONS**/
-        instructionList.add(new BasicInstruction("AND, $t2 && $t3 -> $t1",
+        instructionList.add(new BasicInstruction("AND $t1,$t2,$t3",
             "Performs bitwise AND on $t2 and $t3 and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt fffff 00000 100100",
@@ -274,7 +274,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
         
-        instructionList.add(new BasicInstruction("OR, $t2 || $t3 -> $t1",
+        instructionList.add(new BasicInstruction("OR $t1,$t2,$t3",
             "Performs bitwise OR on $t2 and $t3 and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt ddddd 00000 100101",
@@ -290,7 +290,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
         
-        instructionList.add(new BasicInstruction("XOR, $t2 xx $t3 -> $t1,",
+        instructionList.add(new BasicInstruction("XOR $t1,$t2,$t3",
             "Performs bitwise XOR on $t2 and $t3 and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt ddddd 00000 100110",
@@ -306,7 +306,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
         
-        instructionList.add(new BasicInstruction("NOR, !($t2 || $t3) -> $t1",
+        instructionList.add(new BasicInstruction("NOR $t1,$t2,$t3",
             "Performs bitwise NOR on $t2 and $t3 and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt fffff 00000 100111",
@@ -322,7 +322,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("ANDI, $t2 && imm -> $t1",
+        instructionList.add(new BasicInstruction("ANDI $t1,$t2,10",
             "Performs bitwise AND on $t2 and the immediate value and stores the result in $t1",
             BasicInstructionFormat.I_FORMAT,
             "001100 sssss ttttt iiiiiiiiiiiiiiii",
@@ -338,7 +338,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
         
-        instructionList.add(new BasicInstruction("ORI, $t2 || imm -> $t1",
+        instructionList.add(new BasicInstruction("ORI $t1,$t2,10",
             "Performs bitwise OR on $t2 and the immediate value and stores the result in $t1",
             BasicInstructionFormat.I_FORMAT,
             "001101 sssss ttttt iiiiiiiiiiiiiiii",
@@ -354,7 +354,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("XORI, $t2 xx imm -> $t1",
+        instructionList.add(new BasicInstruction("XORI $t1,$t2,10",
             "Performs bitwise XOR on $t2 and the immediate value and stores the result in $t1",
             BasicInstructionFormat.I_FORMAT,
             "001110 sssss ttttt iiiiiiiiiiiiiiii",
@@ -370,7 +370,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("SLTI, $t2 < imm -> $t1",
+        instructionList.add(new BasicInstruction("SLTI $t1,$t2,10",
             "Sets $t1 to 1 if $t2 is less than the immediate value, otherwise sets $t1 to 0",
             BasicInstructionFormat.I_FORMAT,
             "001010 sssss ttttt iiiiiiiiiiiiiiii",
@@ -386,7 +386,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("SLTIU, $t2 < imm -> $t1",
+        instructionList.add(new BasicInstruction("SLTIU $t1,$t2,10",
             "Sets $t1 to 1 if $t2 is less than the immediate value (unsigned comparison), otherwise sets $t1 to 0",
             BasicInstructionFormat.I_FORMAT,
             "001011 sssss ttttt iiiiiiiiiiiiiiii",
@@ -402,7 +402,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("LEFT_SHIFT, $t1, $t2, shamt",
+        instructionList.add(new BasicInstruction("LEFT_SHIFT $t1,$t2,2",
             "Performs logical left shift on $t2 by the shift amount and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt fffff 00000 000000",
@@ -418,7 +418,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("RIGHT_SHIFT, $t1, $t2, shamt",
+        instructionList.add(new BasicInstruction("RIGHT_SHIFT $t1,$t2,2",
             "Performs logical right shift on $t2 by the shift amount and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt fffff 00000 000010",
@@ -434,7 +434,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("ARITH_RIGHT_SHIFT, $t1, $t2, shamt",
+        instructionList.add(new BasicInstruction("ARITH_RIGHT_SHIFT $t1,$t2,2",
             "Performs arithmetic right shift on $t2 by the shift amount and stores the result in $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt fffff 00000 000011",
@@ -451,7 +451,7 @@ public class Meeplish extends CustomAssembly {
         ));
 
         //COMPARISON INSTRUCTIONS
-        instructionList.add(new BasicInstruction("COMPARE, $t1, $t2",
+        instructionList.add(new BasicInstruction("COMPARE $t1,$t2,$t3",
             "Compares $t1 and $t2 and sets $t1 to 1 if they are equal, 0 otherwise",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss ttttt fffff 00000 000100",
@@ -467,7 +467,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction ("COMPARE_IMMEDIATE, $t1, immediate",
+        instructionList.add(new BasicInstruction ("COMPARE_IMMEDIATE $t1,$t2,10",
             "Compares $t1 with an immediate value and sets $t1 to 1 if they are equal, 0 otherwise",
             BasicInstructionFormat.I_FORMAT,
             "000000 sssss ttttt iiiiiiii iiiiiiii",
@@ -484,7 +484,7 @@ public class Meeplish extends CustomAssembly {
         ));
 
         //CONDITIONAL BRANCHES
-        instructionList.add(new BasicInstruction("BRANCH_IF_EQUAL, $t1 == $t2 -> offset",
+        instructionList.add(new BasicInstruction("BRANCH_IF_EQUAL $t1,$t2,label",
             "Branches to the specified offset if $t1 and $t2 are equal",
             BasicInstructionFormat.I_BRANCH_FORMAT,
             "000000 sssss ttttt oooooooo oooooooo",
@@ -501,7 +501,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("BRANCH_IF_NOT_EQUAL, $t2 != $t1 -> offset",
+        instructionList.add(new BasicInstruction("BRANCH_IF_NOT_EQUAL $t1,$t2,label",
             "Branches to the specified offset if $t1 and $t2 are not equal",
             BasicInstructionFormat.I_BRANCH_FORMAT,
             "000000 sssss ttttt oooooooo oooooooo",
@@ -519,7 +519,7 @@ public class Meeplish extends CustomAssembly {
         ));
 
         /**Jump and Link */
-        instructionList.add(new BasicInstruction("JUMP_AND_LINK, address",
+        instructionList.add(new BasicInstruction("JUMP_AND_LINK label",
             "Jumps to the specified address and stores the return address in $ra",
             BasicInstructionFormat.J_FORMAT,
             "000011 ffffffffffffffffffffffffff",
@@ -534,10 +534,10 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("JUMP, address",
+        instructionList.add(new BasicInstruction("JUMP label",
             "Jumps to the specified address",
             BasicInstructionFormat.J_FORMAT,
-            "000011 aaaaaaaaaaaaaaaaaaaaaaaa",
+            "000010 ffffffffffffffffffffffffff",
             new SimulationCode() {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();
@@ -547,7 +547,7 @@ public class Meeplish extends CustomAssembly {
             }
         ));
 
-        instructionList.add(new BasicInstruction("JUMP_REGISTER, $t1",
+        instructionList.add(new BasicInstruction("JUMP_REGISTER $t1",
             "Jumps to the address contained in register $t1",
             BasicInstructionFormat.R_FORMAT,
             "000000 sssss 00000 00000 00000 001000",
