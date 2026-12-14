@@ -56,10 +56,9 @@ public class Meeplish extends CustomAssembly {
                         int sub1 = RegisterFile.getValue(operands[1]);
                         int sub2 = RegisterFile.getValue(operands[2]);
                         int difference = sub1 - sub2;
-                        RegisterFile.updateRegister(operands[0], difference);
-
-                        if ((sub1 >= 0 && sub2 >= 0 && difference < 0)
-                        || (sub1 < 0 && sub2 < 0 && difference >= 0))
+                        
+                        if ((sub1 >= 0 && sub2 < 0 && difference < 0)
+                        || (sub1 < 0 && sub2 >= 0 && difference >= 0))
                      {
                         throw new ProcessingException(statement,
                             "arithmetic overflow",Exceptions.ARITHMETIC_OVERFLOW_EXCEPTION);
@@ -72,7 +71,7 @@ public class Meeplish extends CustomAssembly {
         instructionList.add(new BasicInstruction("ADD IMMEDIATE, $t1 =  $t2 + immediate",
                 "Add the value in register $t2 and a 16-bit immediate value and store the result in register $t1",
                 BasicInstructionFormat.I_FORMAT,
-                "001000 sssss ttttt iiiiiiiiiiiiiiii",
+                "001000 sssss fffff tttttttttttttttt",
                 new SimulationCode() {
                     public void simulate(ProgramStatement statement) throws ProcessingException {
                         int[] operands = statement.getOperands();
@@ -85,15 +84,21 @@ public class Meeplish extends CustomAssembly {
                         int immediate = operands[2] << 16 >> 16;
                         
                         int sum = sourceValue + immediate;
+                        if ((sourceValue >= 0 && immediate >= 0 && sum < 0)
+                        || (sourceValue < 0 && immediate < 0 && sum >= 0))
+                     {
+                        throw new ProcessingException(statement,
+                            "arithmetic overflow",Exceptions.ARITHMETIC_OVERFLOW_EXCEPTION);
+                     }
                         RegisterFile.updateRegister(operands[0], sum);
                     }
                 }
         ));
 
         instructionList.add(new BasicInstruction("MULTI, $t1 * $t2",
-            "Multiply the value in registers $t2 and $t3, and store their product in mtlo and mthi",
+            "Multiply the value in registers $t1 and $t2, and store their product in mtlo and mthi",
             BasicInstructionFormat.R_FORMAT,
-            "000000 sssss ttttt fffff 00000 100000",
+            "000000 fffff sssss 00000 00000 100000",
             new SimulationCode() {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();
@@ -120,10 +125,18 @@ public class Meeplish extends CustomAssembly {
                     int[] operands = statement.getOperands();
                     int dividend = RegisterFile.getValue(operands[0]);
                     int divisor = RegisterFile.getValue(operands[1]);
+                   
+                    if (divisor == 0) {
+                        throw new ProcessingException(statement,
+                            "division by zero");
+                    }
+
                     long quotient = (long) dividend / (long) divisor;
+                    long remainder = (long) dividend % (long) divisor;
+                    
                     
                     //Register 33 is HI.
-                     RegisterFile.updateRegister(33, (int) (quotient >> 32));
+                     RegisterFile.updateRegister(33, (int) (remainder >> 32));
 
                     // Register 34 is LO.
                     RegisterFile.updateRegister(34, (int) quotient);
@@ -542,7 +555,6 @@ public class Meeplish extends CustomAssembly {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();
                     int address = RegisterFile.getValue(operands[0]);
-                    RegisterFile.updateRegister(31, operands[0] + 4);
                     Globals.instructionSet.processJump(address);
                 }
             }
