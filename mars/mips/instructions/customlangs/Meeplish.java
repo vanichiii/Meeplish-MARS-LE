@@ -154,7 +154,7 @@ public class Meeplish extends CustomAssembly {
             "Meeplish syntax: LOAD_I immediate -> $t1\n"
             + "Loads an immediate value into $t1.",
             BasicInstructionFormat.I_FORMAT,
-            "100011 00000 ttttt iiiiiiiiiiiiiiii",
+            "100011 sssss fffff tttttttttttttttt",
             new SimulationCode() {
                 public void simulate(ProgramStatement statement) throws ProcessingException {
                     int[] operands = statement.getOperands();

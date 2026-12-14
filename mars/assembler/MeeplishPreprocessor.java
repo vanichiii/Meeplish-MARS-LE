@@ -29,8 +29,10 @@ public final class MeeplishPreprocessor {
         if (loadIMatcher.matches()) {
             String immediate = loadIMatcher.group(1);
             String destination = loadIMatcher.group(2);
-
-            return "LOAD_I " + destination + ", " + immediate;
+            return "LOAD_I "
+                + destination
+                + ", $zero, "
+                + immediate;
         }
 
         // ADD $t2 + $t3 -> $t1
